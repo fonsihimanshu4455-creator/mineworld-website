@@ -1,10 +1,30 @@
+import { useEffect, useState } from "react";
 import Container from "../common/Container";
 import Reveal from "../common/Reveal";
 import SectionTag from "../common/SectionTag";
 import { theme } from "../../styles/theme";
 import { clientBrands as defaultBrands } from "../../data/clientBrands";
 import { useCollection } from "../../admin/hooks";
+import { useSiteList } from "../../hooks/useSiteList";
 import useIsMobile from "../../utils/useIsMobile";
+
+// Normalise a client-logo item from either the legacy `clientBrands`
+// collection or the modern `logo_wall.client_logos` slot into a
+// single { name, industry, logo } shape.
+function normaliseBrand(b) {
+  if (!b) return null;
+  const logoObj = b.logo_image || b.logo;
+  const logoUrl =
+    (logoObj && typeof logoObj === "object"
+      ? logoObj.cloudinary_url || logoObj.url || logoObj.src
+      : null) ||
+    (typeof logoObj === "string" ? logoObj : "");
+  return {
+    name: b.name || b.title || "",
+    industry: b.industry || "",
+    logo: logoUrl,
+  };
+}
 
 function LogoChip({ brand }) {
   const hasLogo = Boolean(brand.logo);
@@ -45,6 +65,9 @@ function LogoChip({ brand }) {
             src={brand.logo}
             alt={`${brand.name} logo`}
             loading="lazy"
+            decoding="async"
+            width="180"
+            height="72"
             className="mw-logo-img"
             style={{
               maxHeight: "72px",
@@ -128,9 +151,31 @@ function LogoChip({ brand }) {
 
 function ClientLogoWall() {
   const isMobile = useIsMobile(768);
-  const brands = useCollection("clientBrands", defaultBrands);
+  // Dual-read: modern CMS slot (`logo_wall.client_logos`) takes
+  // priority; legacy `clientBrands` collection is the fallback. This
+  // prevents "logo names look wrong on first paint" — until real
+  // data arrives from Firestore we render nothing rather than flash
+  // the bundled generic names.
+  const cmsLogos = useSiteList("logo_wall.client_logos", null);
+  const legacyLogos = useCollection("clientBrands", defaultBrands);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // One-frame delay lets the localStorage cache + Firestore snapshot
+    // populate before we decide what to render. Removes the flash of
+    // default "Lumen Skin Clinic / Kairon Coffee…" placeholders on
+    // sites that have real admin-set brands.
+    const t = setTimeout(() => setReady(true), 60);
+    return () => clearTimeout(t);
+  }, []);
+
+  const raw = cmsLogos && cmsLogos.length > 0 ? cmsLogos : legacyLogos;
+  const brands = (raw || [])
+    .map(normaliseBrand)
+    .filter((b) => b && b.name);
   const doubled = [...brands, ...brands];
 
+  if (!ready) return null;
   if (brands.length === 0) return null;
 
   return (
@@ -143,6 +188,8 @@ function ClientLogoWall() {
         borderTop: "1px solid var(--border-cream)",
         borderBottom: "1px solid var(--border-cream)",
         overflow: "hidden",
+        contentVisibility: "auto",
+        containIntrinsicSize: "1px 260px",
       }}
     >
       <Container>
