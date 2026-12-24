@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { openContactModal } from "../../utils/contactActions";
-import { useSiteSettings } from "../../admin/hooks";
+import { useSiteSettings } from "../../hooks/useSiteSettings";
 import { siteConfig as defaultSiteConfig } from "../../data/siteConfig";
 import defaultLogo from "../../assets/mineworld-logo.png";
 import { useSiteAsset, useSiteContent } from "../../hooks/useSiteContent";

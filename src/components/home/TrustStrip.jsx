@@ -1,7 +1,7 @@
 import Container from "../common/Container";
 import Reveal from "../common/Reveal";
 import useIsMobile from "../../utils/useIsMobile";
-import { useCollection, useSiteSettings } from "../../admin/hooks";
+import { useCollection, useSiteSettings } from "../../hooks/useSiteSettings";
 import { pressLogos as defaultPressLogos } from "../../data/pressLogos";
 import { siteConfig as defaultSiteConfig } from "../../data/siteConfig";
 import { useSiteList } from "../../hooks/useSiteList";

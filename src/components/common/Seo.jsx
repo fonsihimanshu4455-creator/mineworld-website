@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { useSiteSettings } from "../../admin/hooks";
+import { useSiteSettings } from "../../hooks/useSiteSettings";
 import { siteConfig as defaultSiteConfig } from "../../data/siteConfig";
 
 const SITE_NAME = "Mineworld Production";

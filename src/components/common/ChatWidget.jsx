@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useSiteSettings } from "../../admin/hooks";
+import { useSiteSettings } from "../../hooks/useSiteSettings";
 import { siteConfig as defaultSiteConfig } from "../../data/siteConfig";
 import { trackEvent } from "../../utils/analytics";
 import useIsMobile from "../../utils/useIsMobile";

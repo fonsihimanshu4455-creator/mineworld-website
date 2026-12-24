@@ -1,182 +1,102 @@
-# CLAUDE.md — Rules for editing this repo
+# CLAUDE.md — How content works now
 
-> Critical context for any Claude (or human) session that touches the
-> Mineworld website code. Read this **before** making any change. The
-> rules exist because admin-edited content has gone "missing" after
-> deploys, and that must never happen again.
-
----
-
-## 1. The two-system reality
-
-The site's content comes from THREE possible sources at runtime, in
-priority order:
-
-| Source | Where it lives | What writes it |
-|---|---|---|
-| Firestore `site_content` collection | Cloud DB | Modern CMS editors (`src/admin/cmsStore.js` + `src/hooks/useSiteContent.js`) |
-| Firestore `content` collection | Cloud DB | Legacy admin (`src/admin/contentStore.js`) |
-| Bundled defaults | `src/data/*.js` + component fallbacks | This repo, in code |
-
-**Admin edits write to Firestore. Code only provides fallbacks.** If
-admin has set a value, code defaults are ignored. If you rename a
-slot key, admin's edit becomes orphaned and the site silently reverts
-to defaults — looking exactly like "the deploy wiped my data".
+The site has **no database and no admin panel.** Every string, every list,
+every colour, every logo URL that was previously editable from `/admin`
+now lives in files inside `src/`. Changes come through code in Claude
+Code, not through a web UI.
 
 ---
 
-## 2. Hard rules — never break
+## 1. Where things live
 
-1. **NEVER rename an existing CMS slot key.** Once a key like
-   `hero.video_card_caption` is in Firestore with admin content,
-   renaming it in code orphans the data. Add new keys, never rename
-   old ones. If a key MUST change name, write a one-time migration
-   that copies the value to the new key first.
+| What | File |
+|---|---|
+| Baked snapshot of the old Firestore (hero text, portfolio, team, services, settings, testimonials, nav, section order, SEO, chat quick replies, newsletter copy, etc.) | `src/data/cmsExport.js` — **auto-generated, do not hand-edit** |
+| Bundled fallback content shipped with the repo | `src/data/*.js` (serviceCategories, caseStudies, portfolioItems, testimonials, siteConfig, teamRoles, techStack, insights, faqItems, pricingPlans, etc.) |
+| Bundled images / video that components fall back to when no Cloudinary URL exists | `src/assets/` + `src/lib/staticAssetManifest.js` |
 
-2. **NEVER delete a `useSiteContent` / `useSiteList` / `useSiteAsset`
-   call** without first checking `cms-snapshot.json` to see if the
-   slot has admin-edited content. If it does, the data has to be
-   migrated or surfaced somewhere else.
+Everything the components ship reads one of those three sources, through
+these hooks:
 
-3. **NEVER change the Firestore collection name** (`site_content` or
-   `content`) without writing a migration. Different collections =
-   different data buckets.
+- `useSiteContent(slot, fallback)` — text and colour slots
+- `useSiteList(slot, fallback=[])` — JSON list slots (only `visible !== false` items)
+- `useSiteAsset(slot, fallback)` — image / video URLs
+- `useSiteToggle(slot, defaultVisible=true)` — on/off switches
+- `useSiteSettings(defaultConfig)` — merged siteConfig
+- `useCollection(key, defaults)` — the old legacy collections (testimonials, serviceCategories, etc.)
+- `useSectionOrder(defaultOrder)` — homepage order
 
-4. **NEVER hardcode a value that was previously read from CMS** —
-   the admin edit is still in Firestore, the hardcode just hides it.
+All five live in `src/hooks/`. They are pure functions over
+`src/data/cmsExport.js`; nothing touches the network.
 
 ---
 
-## 3. Workflow — before every code change
+## 2. Updating content
 
-### Step 1 — Read the snapshot
+**Any text, image URL or list change:** edit `src/data/cmsExport.js`
+directly, OR edit the matching default file in `src/data/` if the slot
+is empty in cmsExport. (A slot missing from `cmsExport` falls through to
+the component default, which usually comes from `src/data/`.)
+
+**A new image the site should ship:** drop it in `src/assets/` and
+reference it in `src/data/cmsExport.js` through an `import`, the same
+way the portfolio videos and showcase JPEGs already are.
+
+**A new editing-showcase before/after pair:** replace the placeholder
+images and flip `CMS_SETTINGS.sectionVisibility.editingShowcase` to
+`true` in `src/data/cmsExport.js`.
+
+**A new testimonial:** add it to `CMS_COLLECTIONS.testimonials` in
+`src/data/cmsExport.js` (preferred) or to `src/data/testimonials.js`.
+
+---
+
+## 3. Regenerating from a fresh Firestore export
+
+If the owner ever delivers a new JSON export from the old Firestore
+project (`mineworld-production`) with `site_content` + `content`:
 
 ```bash
-cat cms-snapshot.json | jq '.slot_map'
+node scripts/build-cms-export.mjs /absolute/path/to/export.json
 ```
 
-(Or just read the file directly with the Read tool.)
+This rewrites `src/data/cmsExport.js`. The script applies these
+owner-side overrides each run — they are not picked up from the export:
 
-`cms-snapshot.json` is committed in this repo and updated periodically.
-It lists every slot key that has admin-edited content, with a short
-summary of what's in it.
+- `hero.subhead` → `"Websites, apps, reels and Meta ads, all from one team in Delhi."`
+- `hero.eyebrow` → dropped (the UI element was removed)
+- `contact.email` → `info@mineworldproduction.com`
+- `sectionVisibility.editingShowcase` → `false`
+- `sectionVisibility.resultsSection` → `false`
+- Approved `userSubmissions` are merged into testimonials
+- `/assets/<name>-<hash>.<ext>` URLs are rebound to `src/assets/<name>.<ext>`
+- Base64 images are written to `src/assets/` and referenced there
 
-### Step 2 — Check what you're about to touch
-
-For any component you're editing, grep for `useSiteContent`,
-`useSiteList`, `useSiteAsset`, or `useCollection` calls. For each
-slot key found, check the snapshot:
-
-- **Key is in snapshot** → admin has edited this. Don't rename or
-  remove the hook. Default changes are fine (admin's value overrides
-  yours anyway).
-- **Key is NOT in snapshot** → safe to change/rename, but flag it in
-  the commit message so future readers know.
-
-### Step 3 — Refresh the snapshot after non-trivial changes
-
-After landing changes that touched CMS hooks:
-
-```bash
-npm run cms:audit
-git add cms-snapshot.json
-git commit -m "chore: refresh CMS snapshot after <change>"
-```
+Re-run `npm run build` after, inspect the diff, commit.
 
 ---
 
-## 4. For the human owner (recovery + maintenance)
+## 4. What is NOT here anymore
 
-### To run the snapshot yourself
+- **No** `/admin` route, admin login, Firestore, Cloudinary SDK, or
+  `@dnd-kit`. The `firebase`, `cloudinary`, and `@dnd-kit/*` packages
+  are no longer installed.
+- **No** `cms-snapshot.json`, `FIRESTORE_RULES.md`, or `scripts/cms-audit.mjs`.
+- **No** `/api/cloudinary-delete`. The only serverless function left is
+  `api/chat.js` (the AI chat widget).
+- **No** `+ Add your review` form. Reviews are now curated in code.
 
-```bash
-npm run cms:audit
-```
-
-Requires `.env.local` with the Firebase config (same vars as the
-website itself — see `.env.example`).
-
-### To back up admin edits manually
-
-Admin Dashboard has an **"Export JSON"** button (top of
-`/admin` page). Click it before major edits — gives you a local JSON
-file you can re-import via the "Import JSON" button if anything goes
-sideways.
-
-### If data appears to have "vanished" after a deploy
-
-1. Run `npm run cms:audit` and check `cms-snapshot.json`
-2. If the data IS in Firestore — slot key mismatch. Find which key it's
-   under, and either:
-   - Migrate it to the new key Firestore-side, OR
-   - Add a backward-compat alias in code so the old key is still read
-3. If the data is NOT in Firestore — check your Firebase project ID
-   in `.env.local`. A deploy with the wrong project ID would read from
-   a different (empty) database.
+What still works unchanged: the contact modal (EmailJS + Google Sheet
+webhook), the newsletter signup, the floating WhatsApp button, and the
+AI chat widget (`api/chat.js`, OpenAI/Anthropic-style endpoint).
 
 ---
 
 ## 5. Branch hygiene
 
-Multiple feature branches exist with different states of the CMS:
-
-- `main` — the production reference. Treat as source of truth.
-- `claude/add-admin-credentials-Ojav9` — uses LEGACY `content`
-  collection. Older system.
-- `pr-portfolio-detail-visual-editor` (and related PR branches) —
-  uses MODERN `site_content` collection.
-
-**Before merging any PR**, confirm:
-- It targets the same collection as `main`
-- It doesn't rename slot keys present in `cms-snapshot.json`
-- The snapshot has been refreshed in the PR
-
----
-
-## 6. Pattern: per-element show/hide toggles
-
-Admin can hide individual UI elements without deleting them. Implementation:
-
-- **Hook:** `useSiteToggle(slotKey, defaultVisible=true)` from
-  `src/hooks/useSiteToggle.js`. Returns `true`/`false`. Backed by a
-  text slot containing `"on"` or `"off"`.
-- **Admin UI:** `<ToggleEditor slotKey label hint />` from
-  `src/admin/components/ToggleEditor.jsx`. Renders a switch and saves
-  to the slot.
-- **Slot naming convention:** `<section>.show_<element>`
-  e.g. `footer.show_phone`, `hero.show_eyebrow`, `services.show_section`.
-
-### To add a new toggle:
-
-1. Identify the JSX block in the public component.
-2. Add a `useSiteToggle("<section>.show_<element>", true)` call.
-3. Wrap the JSX block in `{showXyz && (<JSX/>)}`.
-4. In the matching `*Editor.jsx` admin page, add a `<ToggleEditor>`
-   with the same slot key, in a "What to show / hide" section at the
-   bottom of the page.
-5. **Default is always ON.** Off only when admin flips it. Visual
-   parity preserved when no admin edit exists.
-
-Already wired (as of this writing): Footer — CTA card, brand
-description, signature, address/email/phone/Instagram/WhatsApp rows,
-nav column, services column, social column, newsletter, copyright.
-
-Extending to other pages/sections is incremental — just add the hook
-+ wrapper + admin toggle. Don't bulk-add to every element in one PR;
-it's high-risk and the user prefers section-by-section verification.
-
----
-
-## 7. Where the rules came from
-
-Real incidents on this repo where admin edits "vanished":
-
-- A refactor renamed `hero.cta_label` to `hero.cta_primary_label`.
-  Old admin data orphaned. (Migration: read both, prefer new.)
-- A branch merge swapped from `content` to `site_content` collection.
-  All legacy admin edits invisible. (Recovery: dual-read.)
-- A component refactor replaced `useSiteContent` with a hardcoded
-  string. Admin's saved value silently bypassed.
-
-The snapshot + this file exist to make these mistakes loud, not
-silent.
+- `main` is production.
+- Branches that still reference the old admin (`fix/homepage-cleanup`,
+  `pr-hotfix-visibility-and-cms-snapshot`, `security/urgent-delete-api`,
+  the `pr-portfolio-detail-visual-editor` family) predate this change
+  and are kept only for history. Do not merge them after `remove-admin`
+  lands — they would resurrect the admin panel.

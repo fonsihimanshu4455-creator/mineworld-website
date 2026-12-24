@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import Home from "./pages/Home";
@@ -14,38 +13,35 @@ import Reviews from "./pages/Reviews";
 import About from "./pages/About";
 import ProcessPage from "./pages/Process";
 import FAQPage from "./pages/FAQPage";
+import { Link } from "react-router-dom";
 
-const AdminApp = lazy(() => import("./admin/AdminApp"));
-
-function AdminFallback() {
+function NotFound() {
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "grid",
-        placeItems: "center",
-        background: "#0b0f1a",
-        color: "#D9B987",
-        fontSize: "14px",
-        letterSpacing: "1.4px",
-      }}
-    >
-      Loading admin…
-    </div>
+    <section style={{ padding: "160px 24px 120px", textAlign: "center" }}>
+      <h1 style={{ fontSize: "64px", margin: 0, color: "var(--accent-gold)" }}>
+        404
+      </h1>
+      <p style={{ marginTop: "12px", color: "var(--text-secondary)" }}>
+        This page doesn’t exist.
+      </p>
+      <Link
+        to="/"
+        style={{
+          display: "inline-block",
+          marginTop: "20px",
+          color: "var(--accent-gold)",
+          fontWeight: 700,
+        }}
+      >
+        ← Back to home
+      </Link>
+    </section>
   );
 }
 
 function App() {
   return (
     <Routes>
-      <Route
-        path="/admin/*"
-        element={
-          <Suspense fallback={<AdminFallback />}>
-            <AdminApp />
-          </Suspense>
-        }
-      />
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/case-studies/:slug" element={<CaseStudyDetail />} />
@@ -60,6 +56,7 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route path="/process" element={<ProcessPage />} />
         <Route path="/faq" element={<FAQPage />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

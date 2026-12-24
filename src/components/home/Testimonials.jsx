@@ -5,11 +5,10 @@ import Container from "../common/Container";
 import Reveal from "../common/Reveal";
 import SectionHeading from "../common/SectionHeading";
 import SectionTag from "../common/SectionTag";
-import TestimonialSubmitModal from "../common/TestimonialSubmitModal";
 import TestimonialDetailModal from "../common/TestimonialDetailModal";
 import { theme } from "../../styles/theme";
 import { testimonials as defaultTestimonials } from "../../data/testimonials";
-import { useCollection } from "../../admin/hooks";
+import { useCollection } from "../../hooks/useSiteSettings";
 import { useSiteList } from "../../hooks/useSiteList";
 import { useSiteContent } from "../../hooks/useSiteContent";
 import useIsMobile from "../../utils/useIsMobile";
@@ -287,32 +286,12 @@ function Testimonials() {
   const legacyCurated = useCollection("testimonials", defaultTestimonials);
   const cmsItems = useSiteList("testimonials.items", null);
   const curated = cmsItems ? cmsItems : legacyCurated;
-  const submissions = useCollection("userSubmissions", []);
-  const [submitOpen, setSubmitOpen] = useState(false);
   const [detailItem, setDetailItem] = useState(null);
   const eyebrow = useSiteContent("testimonials.eyebrow", "Reviews");
   const headline = useSiteContent("testimonials.headline", null);
   const subhead = useSiteContent("testimonials.subhead", null);
-  const allowSubmissions =
-    useSiteContent("testimonials.allow_public_submissions", "true") !== "false";
 
-  const combined = useMemo(() => {
-    const approved = submissions
-      .filter((s) => s?.status === "approved")
-      .map((s) => ({
-        id: s.id,
-        type: s.mediaType === "video" ? "video" : "text",
-        author: s.name,
-        role: s.role,
-        location: s.location,
-        quote: s.quote,
-        rating: s.rating,
-        media: s.media,
-        mediaType: s.mediaType,
-        accent: "gold",
-      }));
-    return [...curated, ...approved];
-  }, [curated, submissions]);
+  const combined = useMemo(() => curated, [curated]);
 
   const marqueeList = useMemo(
     () => [...combined, ...combined],
@@ -374,24 +353,6 @@ function Testimonials() {
           </div>
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-            {allowSubmissions && (
-              <button
-                onClick={() => setSubmitOpen(true)}
-                style={{
-                  padding: "12px 18px",
-                  borderRadius: "999px",
-                  border: "none",
-                  background: "linear-gradient(135deg, #BC9966, #D9B987)",
-                  color: "#18140F",
-                  fontWeight: 800,
-                  fontSize: "13.5px",
-                  cursor: "pointer",
-                  boxShadow: "0 10px 24px rgba(188,153,102,0.28)",
-                }}
-              >
-                + Add your review
-              </button>
-            )}
             <Link
               to="/reviews"
               style={{
@@ -515,10 +476,6 @@ function Testimonials() {
         }
       `}</style>
 
-      <TestimonialSubmitModal
-        open={submitOpen}
-        onClose={() => setSubmitOpen(false)}
-      />
       <TestimonialDetailModal
         open={Boolean(detailItem)}
         item={detailItem}

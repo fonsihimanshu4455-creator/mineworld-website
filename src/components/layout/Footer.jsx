@@ -5,7 +5,7 @@ import MagneticButton from "../common/MagneticButton";
 import NewsletterSignup from "../common/NewsletterSignup";
 import { openContactModal } from "../../utils/contactActions";
 import useIsMobile from "../../utils/useIsMobile";
-import { useSiteSettings } from "../../admin/hooks";
+import { useSiteSettings } from "../../hooks/useSiteSettings";
 import { siteConfig as defaultSiteConfig } from "../../data/siteConfig";
 import defaultLogo from "../../assets/mineworld-logo.png";
 import { useSiteAsset, useSiteContent } from "../../hooks/useSiteContent";

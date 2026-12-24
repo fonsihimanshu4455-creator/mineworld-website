@@ -18,7 +18,7 @@ import InsightsPreview from "../components/home/InsightsPreview";
 import FAQ from "../components/home/FAQ";
 import Seo from "../components/common/Seo";
 import SectionTransition from "../components/common/SectionTransition";
-import { useSiteSettings, useSectionOrder, useCollection } from "../admin/hooks";
+import { useSiteSettings, useSectionOrder, useCollection } from "../hooks/useSiteSettings";
 import { siteConfig as defaultSiteConfig } from "../data/siteConfig";
 import { testimonials as defaultTestimonials } from "../data/testimonials";
 import {

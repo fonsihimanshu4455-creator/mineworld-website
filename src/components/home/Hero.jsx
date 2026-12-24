@@ -11,11 +11,6 @@ import LazyVideo from "../common/LazyVideo";
 import { useSiteAsset, useSiteContent } from "../../hooks/useSiteContent";
 import { useSiteToggle } from "../../hooks/useSiteToggle";
 import RichText from "../../lib/richText.jsx";
-import {
-  getMobileVideoUrl,
-  getOptimizedVideoUrl,
-  getVideoPosterUrl,
-} from "../../lib/cloudinary";
 
 import heroVideo from "../../assets/hero-video.mp4";
 import heroPoster from "../../assets/hero.png";
@@ -28,38 +23,14 @@ function Hero() {
   const visible = useSiteToggle("hero.show_section", true);
 
   const heroVideoAsset = useSiteAsset("hero.video", null);
-  const heroPublicId =
-    typeof heroVideoAsset === "object" && heroVideoAsset
-      ? heroVideoAsset.publicId
-      : null;
-  const desktopVideoSrc = heroPublicId
-    ? getOptimizedVideoUrl(heroPublicId, { maxWidth: 1920 })
-    : heroVideoAsset?.url || heroVideo;
-  const mobileVideoSrc = heroPublicId
-    ? getMobileVideoUrl(heroPublicId)
-    : heroVideoAsset?.url || heroVideo;
-  const videoPoster = heroPublicId
-    ? getVideoPosterUrl(heroPublicId, { width: 1280 })
-    : heroPoster;
-  // Source list is a fallback chain. If the optimised Cloudinary URL
-  // 404s or the network blocks it, LazyVideo walks down the chain
-  // until something plays. Bundled mp4 is the ultimate safety net —
-  // it's shipped with the bundle, so it can never fail to load.
+  const heroPosterAsset = useSiteAsset("hero.poster", null);
+  const cloudinaryVideo = heroVideoAsset?.url || null;
+  const videoPoster = heroPosterAsset?.url || heroPoster;
+  // Cloudinary URL first, bundled mp4 as the always-available fallback.
   const videoSources = [
-    mobileVideoSrc && {
-      src: mobileVideoSrc,
-      type: "video/mp4",
-      media: "(max-width: 768px)",
-    },
-    desktopVideoSrc && { src: desktopVideoSrc, type: "video/mp4" },
-    // Final fallback: the bundled video always works, regardless of
-    // Cloudinary state. Only adds it if it isn't already in the chain.
+    cloudinaryVideo && { src: cloudinaryVideo, type: "video/mp4" },
     heroVideo &&
-      heroVideo !== desktopVideoSrc &&
-      heroVideo !== mobileVideoSrc && {
-        src: heroVideo,
-        type: "video/mp4",
-      },
+      heroVideo !== cloudinaryVideo && { src: heroVideo, type: "video/mp4" },
   ].filter(Boolean);
   const heroHeadlineRich = useSiteContent("hero.headline_rich", null);
   const heroHeadlineOverride = useSiteContent("hero.headline", null);

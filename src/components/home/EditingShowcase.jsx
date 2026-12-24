@@ -6,7 +6,7 @@ import BeforeAfterSlider from "../common/BeforeAfterSlider";
 import useIsMobile from "../../utils/useIsMobile";
 import { useSiteList } from "../../hooks/useSiteList";
 import { useSiteContent } from "../../hooks/useSiteContent";
-import { useCollection } from "../../admin/hooks";
+import { useCollection } from "../../hooks/useSiteSettings";
 import { beforeAfterPairs } from "../../data/editingPairs";
 import RichText from "../../lib/richText.jsx";
 

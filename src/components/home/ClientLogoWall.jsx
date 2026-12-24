@@ -4,7 +4,7 @@ import Reveal from "../common/Reveal";
 import SectionTag from "../common/SectionTag";
 import { theme } from "../../styles/theme";
 import { clientBrands as defaultBrands } from "../../data/clientBrands";
-import { useCollection } from "../../admin/hooks";
+import { useCollection } from "../../hooks/useSiteSettings";
 import { useSiteList } from "../../hooks/useSiteList";
 import useIsMobile from "../../utils/useIsMobile";
 

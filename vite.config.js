@@ -12,7 +12,6 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
-          if (id.includes('firebase')) return 'firebase';
           if (id.includes('framer-motion') || id.includes('motion-utils') || id.includes('motion-dom')) {
             return 'motion';
           }

@@ -4,7 +4,7 @@ import Reveal from "../common/Reveal";
 import SectionTag from "../common/SectionTag";
 import { theme } from "../../styles/theme";
 import useIsMobile from "../../utils/useIsMobile";
-import { useCollection } from "../../admin/hooks";
+import { useCollection } from "../../hooks/useSiteSettings";
 import { capabilityPillars as defaultPillars } from "../../data/capabilityPillars";
 import { techStack as defaultStack } from "../../data/techStack";
 import { useSiteContent } from "../../hooks/useSiteContent";

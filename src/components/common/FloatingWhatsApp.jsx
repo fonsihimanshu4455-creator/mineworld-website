@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { theme } from "../../styles/theme";
 import { siteConfig as defaultSiteConfig } from "../../data/siteConfig";
 import { trackWhatsAppClick } from "../../utils/contactActions";
-import { useSiteSettings } from "../../admin/hooks";
+import { useSiteSettings } from "../../hooks/useSiteSettings";
 import useIsMobile from "../../utils/useIsMobile";
 
 function FloatingWhatsApp() {

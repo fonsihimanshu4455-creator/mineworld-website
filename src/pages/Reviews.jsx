@@ -3,12 +3,11 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import Container from "../components/common/Container";
 import Reveal from "../components/common/Reveal";
-import TestimonialSubmitModal from "../components/common/TestimonialSubmitModal";
 import TestimonialDetailModal from "../components/common/TestimonialDetailModal";
 import Seo from "../components/common/Seo";
 import { theme } from "../styles/theme";
 import { testimonials as defaultTestimonials } from "../data/testimonials";
-import { useCollection } from "../admin/hooks";
+import { useCollection } from "../hooks/useSiteSettings";
 import { trackEvent } from "../utils/analytics";
 import useIsMobile from "../utils/useIsMobile";
 
@@ -140,8 +139,6 @@ function ReviewCard({ item, onOpen }) {
 function Reviews() {
   const isMobile = useIsMobile(768);
   const curated = useCollection("testimonials", defaultTestimonials);
-  const submissions = useCollection("userSubmissions", []);
-  const [submitOpen, setSubmitOpen] = useState(false);
   const [detailItem, setDetailItem] = useState(null);
   const [filter, setFilter] = useState("All");
 
@@ -149,22 +146,7 @@ function Reviews() {
     trackEvent("reviews_page_view", {});
   }, []);
 
-  const all = useMemo(() => {
-    const approved = submissions
-      .filter((s) => s?.status === "approved")
-      .map((s) => ({
-        id: s.id,
-        author: s.name,
-        role: s.role,
-        location: s.location,
-        quote: s.quote,
-        rating: s.rating,
-        media: s.media,
-        mediaType: s.mediaType,
-        accent: "gold",
-      }));
-    return [...curated, ...approved];
-  }, [curated, submissions]);
+  const all = useMemo(() => curated, [curated]);
 
   const withRatingCount = all.filter((a) => a.rating && a.rating >= 4).length;
   const avgRating = useMemo(() => {
@@ -269,34 +251,6 @@ function Reviews() {
               Real clients, real words. Tap any card to read the full review.
               Want to share your own?
             </p>
-          </Reveal>
-
-          <Reveal delay={0.22}>
-            <div
-              style={{
-                display: "flex",
-                gap: "10px",
-                flexWrap: "wrap",
-                marginTop: "22px",
-              }}
-            >
-              <button
-                onClick={() => setSubmitOpen(true)}
-                style={{
-                  padding: "12px 20px",
-                  borderRadius: "999px",
-                  border: "none",
-                  background: "linear-gradient(135deg, #BC9966, #D9B987)",
-                  color: "#18140F",
-                  fontWeight: 800,
-                  fontSize: "13.5px",
-                  cursor: "pointer",
-                  boxShadow: "0 10px 24px rgba(188,153,102,0.28)",
-                }}
-              >
-                + Add your review
-              </button>
-            </div>
           </Reveal>
 
           <Reveal delay={0.28}>
@@ -428,10 +382,6 @@ function Reviews() {
         </Container>
       </section>
 
-      <TestimonialSubmitModal
-        open={submitOpen}
-        onClose={() => setSubmitOpen(false)}
-      />
       <TestimonialDetailModal
         open={Boolean(detailItem)}
         item={detailItem}

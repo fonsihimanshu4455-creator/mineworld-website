@@ -7,7 +7,7 @@ import SectionTag from "../common/SectionTag";
 import LazyVideo from "../common/LazyVideo";
 import { theme } from "../../styles/theme";
 import { portfolioItems as defaultPortfolio } from "../../data/portfolioItems";
-import { useCollection } from "../../admin/hooks";
+import { useCollection } from "../../hooks/useSiteSettings";
 import { useSiteList } from "../../hooks/useSiteList";
 import { useSiteContent } from "../../hooks/useSiteContent";
 import useIsMobile from "../../utils/useIsMobile";
