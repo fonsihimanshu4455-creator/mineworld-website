@@ -14,7 +14,7 @@ Founders, clinics, D2C brands, creators, and local businesses in Delhi (and remo
 
 CONTACT
 - WhatsApp: +91 97588 50933
-- Email: mineworldproduction4455@gmail.com
+- Email: info@mineworldproduction.com
 - Office: Mayur Vihar Phase 1, Delhi 110091
 - Instagram: @mineworld.production
 

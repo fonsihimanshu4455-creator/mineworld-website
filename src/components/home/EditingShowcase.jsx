@@ -164,15 +164,20 @@ function EditingShowcase() {
   // collection override (admin URL/drag-drop) → bundled defaults.
   const legacyPairs = useCollection("editingPairs", beforeAfterPairs);
   const cmsPairs = useSiteList("editing.pairs", null);
-  const pairs = cmsPairs ? cmsPairs.map(mapAdminPair) : legacyPairs;
+  const rawPairs = cmsPairs ? cmsPairs.map(mapAdminPair) : legacyPairs;
+  // Hide any pair missing a real before/after so the maintenance
+  // placeholder never slips through. If nothing survives, the whole
+  // section is hidden by the early-return below.
+  const pairs = rawPairs.filter((p) => p && p.before && p.after);
 
-  const [activePair, setActivePair] = useState(pairs[0]?.id || beforeAfterPairs[0].id);
-  const pair =
-    pairs.find((p) => p.id === activePair) || pairs[0] || beforeAfterPairs[0];
+  const [activePair, setActivePair] = useState(() => pairs[0]?.id || null);
+  const pair = pairs.find((p) => p.id === activePair) || pairs[0] || null;
 
   // Optional vertical reels strip — only renders when the CMS slot has
   // visible items. Empty slot ⇒ no change to existing rendering.
   const reels = useSiteList("reel.videos", null);
+
+  if (!pair) return null;
 
   return (
     <section

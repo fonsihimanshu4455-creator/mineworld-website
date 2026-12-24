@@ -8,11 +8,6 @@ import { theme } from "../../styles/theme";
 import { openContactModal, scrollToSection } from "../../utils/contactActions";
 import useIsMobile from "../../utils/useIsMobile";
 import LazyVideo from "../common/LazyVideo";
-import {
-  useMountStagger,
-  useFadeIn,
-  useRevealOnScroll,
-} from "../../utils/gsapHooks";
 import { useSiteAsset, useSiteContent } from "../../hooks/useSiteContent";
 import { useSiteToggle } from "../../hooks/useSiteToggle";
 import RichText from "../../lib/richText.jsx";
@@ -25,7 +20,6 @@ import {
 import heroVideo from "../../assets/hero-video.mp4";
 import heroPoster from "../../assets/hero.png";
 
-const DEFAULT_EYEBROW = "Delhi · Websites · Apps · Video · Meta Ads · Growth";
 const DEFAULT_SUBHEAD =
   "Mineworld Production is Delhi's full-stack creative + growth studio — premium websites, native-feel mobile apps, retention-first video, Meta ad campaigns, and social media systems built for real leads and revenue, not vanity reach. One team, one standard, one outcome: a brand that looks impossible to ignore.";
 
@@ -67,7 +61,6 @@ function Hero() {
         type: "video/mp4",
       },
   ].filter(Boolean);
-  const heroEyebrow = useSiteContent("hero.eyebrow", DEFAULT_EYEBROW);
   const heroHeadlineRich = useSiteContent("hero.headline_rich", null);
   const heroHeadlineOverride = useSiteContent("hero.headline", null);
   const heroHeadlineColor = useSiteContent("hero.headline_color", null);
@@ -101,17 +94,6 @@ function Hero() {
     "hero.video_card_caption_color",
     null
   );
-  const headlineRef = useMountStagger({
-    delay: 0.2,
-    duration: 0.95,
-    stagger: 0.08,
-    y: "1.05em",
-  });
-  const eyebrowRef = useFadeIn({ delay: 0.05, duration: 0.7, y: 10 });
-  const subRef = useFadeIn({ delay: 0.85, duration: 0.8, y: 12 });
-  const ctaRef = useFadeIn({ delay: 1.05, duration: 0.7, y: 14 });
-  const chipsRef = useRevealOnScroll({ stagger: 0.06, y: 12, duration: 0.6 });
-  const signatureRef = useFadeIn({ delay: 1.35, duration: 0.9, y: 8 });
 
   if (!visible) return null;
 
@@ -176,22 +158,7 @@ function Hero() {
           }}
         >
           <div style={{ textAlign: isMobile ? "center" : "left" }}>
-            <div
-              ref={eyebrowRef}
-              style={{
-                fontSize: isMobile ? "11px" : "12px",
-                letterSpacing: isMobile ? "2px" : "3px",
-                textTransform: "uppercase",
-                color: "var(--accent-gold)",
-                fontWeight: 800,
-                marginBottom: "24px",
-              }}
-            >
-              {heroEyebrow}
-            </div>
-
             <h1
-              ref={headlineRef}
               style={{
                 margin: 0,
                 fontSize: isMobile ? "44px" : "clamp(48px, 6vw, 82px)",
@@ -243,7 +210,6 @@ function Hero() {
             </h1>
 
             <p
-              ref={subRef}
               style={{
                 marginTop: "26px",
                 marginBottom: 0,
@@ -259,7 +225,6 @@ function Hero() {
             </p>
 
             <div
-              ref={ctaRef}
               style={{
                 display: "flex",
                 gap: "16px",
@@ -294,7 +259,6 @@ function Hero() {
             </div>
 
             <div
-              ref={chipsRef}
               style={{
                 display: "flex",
                 gap: "14px",
@@ -347,7 +311,6 @@ function Hero() {
             </Reveal>
 
             <div
-              ref={signatureRef}
               style={{
                 marginTop: "34px",
                 display: "inline-flex",
@@ -384,9 +347,9 @@ function Hero() {
           </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: "easeOut", delay: 0.25 }}
+            transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
             style={{
               position: "relative",
               minHeight: isMobile ? "420px" : "660px",

@@ -114,8 +114,8 @@ export default function ContactInfoEditor() {
           icon="✉️"
           slotKey="footer.email"
           label="Email address"
-          placeholder="mineworldproduction4455@gmail.com"
-          fallback="mineworldproduction4455@gmail.com"
+          placeholder="info@mineworldproduction.com"
+          fallback="info@mineworldproduction.com"
           inputType="email"
           visibilitySlotKey="footer.show_email"
         />

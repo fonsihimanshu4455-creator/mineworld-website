@@ -5,13 +5,18 @@
 //   • CMS · Content → Editing Showcase (Cloudinary upload, live sync)
 // EditingShowcase.jsx resolves in priority: CMS slot → legacy
 // collection override → this bundled default.
+//
+// NOTE on `after`: the previous bundled `*-showcase1.jpg` files were
+// three identical copies of a "Site under maintenance" placeholder, so
+// every default pair showed that placeholder on the right. The `after`
+// field is intentionally blank here — the Editing Showcase section
+// hides any pair without a real `after`, and the whole section hides
+// when no valid pair exists. Upload real after-edit images from
+// /admin/cms/editing-showcase to bring the section back.
 
 import reelsShowcase from "../assets/reels-showcase.jpg";
-import reelsShowcase1 from "../assets/reels-showcase1.jpg";
 import podcastShowcase from "../assets/podcast-showcase.jpg";
-import podcastShowcase1 from "../assets/podcast-showcase1.jpg";
 import adsShowcase from "../assets/ads-showcase.jpg";
-import adsShowcase1 from "../assets/ads-showcase1.jpg";
 
 export const beforeAfterPairs = [
   {
@@ -21,7 +26,7 @@ export const beforeAfterPairs = [
     description:
       "Same raw footage — rebuilt around first-frame attention, motion pacing, and a loop-ready finish that pushes re-watches.",
     before: reelsShowcase,
-    after: reelsShowcase1,
+    after: "",
   },
   {
     id: "podcast",
@@ -30,7 +35,7 @@ export const beforeAfterPairs = [
     description:
       "From a 60-minute recording to a 40-second clip engineered for authority and shareability across Reels, Shorts, and LinkedIn.",
     before: podcastShowcase,
-    after: podcastShowcase1,
+    after: "",
   },
   {
     id: "ads",
@@ -39,6 +44,6 @@ export const beforeAfterPairs = [
     description:
       "Product-heavy visual reshaped into an offer-led ad — stronger hook, clearer claim, visible outcome, explicit CTA.",
     before: adsShowcase,
-    after: adsShowcase1,
+    after: "",
   },
 ];

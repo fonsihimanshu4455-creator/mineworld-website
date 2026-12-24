@@ -14,10 +14,6 @@ import RichText from "../../lib/richText.jsx";
 const SERIF = '"Playfair Display", Georgia, "Times New Roman", serif';
 
 export default function HeroLivePreview() {
-  const heroEyebrow = useSiteContent(
-    "hero.eyebrow",
-    "Delhi · Websites · Apps · Video · Meta Ads · Growth"
-  );
   const heroHeadlineRich = useSiteContent("hero.headline_rich", null);
   const heroHeadlineOverride = useSiteContent("hero.headline", null);
   const heroHeadlineColor = useSiteContent("hero.headline_color", null);
@@ -96,18 +92,6 @@ export default function HeroLivePreview() {
           }}
         >
           <div>
-            <div
-              style={{
-                color: "var(--admin-accent, #B8956A)",
-                fontSize: 9,
-                letterSpacing: "2px",
-                textTransform: "uppercase",
-                fontWeight: 800,
-                marginBottom: 10,
-              }}
-            >
-              {heroEyebrow}
-            </div>
             <div
               style={{
                 fontFamily: SERIF,

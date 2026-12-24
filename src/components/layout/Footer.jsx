@@ -86,7 +86,7 @@ function Footer() {
     ? `+${phoneDigits.slice(0, phoneDigits.length - 10)} ${phoneDigits.slice(-10)}`
     : `+${phoneDigits}`;
   const email =
-    cmsEmail || settings.contact?.email || "mineworldproduction4455@gmail.com";
+    cmsEmail || settings.contact?.email || "info@mineworldproduction.com";
   const address =
     cmsAddress ||
     settings.contact?.address ||

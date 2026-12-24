@@ -13,50 +13,18 @@ function prefersReducedMotion() {
   );
 }
 
-// Animates a number from 0 to `target` when the element scrolls into view.
-export function useCountUp({
-  target,
-  duration = 1.6,
-  format = (n) => `${n}`,
-  start = "top 85%",
-  once = true,
-}) {
+// Count-up animation disabled on purpose: the 0 → target tween made
+// "0+" and "0.0/5" flash on first paint. We now paint the final value
+// immediately. JSX children stay in sync with what we write, so the
+// ref is only needed for parity with existing callers.
+export function useCountUp({ target, format = (n) => `${n}` }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !Number.isFinite(target)) return;
-
-    if (prefersReducedMotion()) {
-      el.textContent = format(target);
-      return;
-    }
-
-    el.textContent = format(0);
-    const obj = { value: 0 };
-
-    const tween = gsap.to(obj, {
-      value: target,
-      duration,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: el,
-        start,
-        once,
-      },
-      onUpdate: () => {
-        el.textContent = format(Math.round(obj.value));
-      },
-      onComplete: () => {
-        el.textContent = format(target);
-      },
-    });
-
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, [target, duration, format, start, once]);
+    el.textContent = format(target);
+  }, [target, format]);
 
   return ref;
 }

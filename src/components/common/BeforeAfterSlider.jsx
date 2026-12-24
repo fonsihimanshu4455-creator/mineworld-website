@@ -108,6 +108,7 @@ function BeforeAfterSlider({
         alt={afterLabel}
         loading="lazy"
         onLoad={() => setLoaded((l) => ({ ...l, after: true }))}
+        onError={() => setLoaded((l) => ({ ...l, after: true }))}
         style={{
           position: "absolute",
           inset: 0,
@@ -123,6 +124,7 @@ function BeforeAfterSlider({
         alt={beforeLabel}
         loading="lazy"
         onLoad={() => setLoaded((l) => ({ ...l, before: true }))}
+        onError={() => setLoaded((l) => ({ ...l, before: true }))}
         style={{
           position: "absolute",
           inset: 0,

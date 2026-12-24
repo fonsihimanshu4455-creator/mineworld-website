@@ -100,7 +100,7 @@ export default function FooterEditor() {
         <TextEditor
           slotKey="footer.email"
           label="Email"
-          fallback="mineworldproduction4455@gmail.com"
+          fallback="info@mineworldproduction.com"
         />
         <TextEditor
           slotKey="footer.phone"

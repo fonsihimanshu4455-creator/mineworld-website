@@ -6,7 +6,7 @@ export function organizationLd(settings = {}) {
   const phone = settings.contact?.whatsappNumber
     ? `+${settings.contact.whatsappNumber}`
     : "+919758850933";
-  const email = settings.contact?.email || "mineworldproduction4455@gmail.com";
+  const email = settings.contact?.email || "info@mineworldproduction.com";
   const address = settings.contact?.address || "Mayur Vihar Phase 1, Delhi, 110091";
 
   const sameAs = [

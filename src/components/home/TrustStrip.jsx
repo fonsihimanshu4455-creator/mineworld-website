@@ -248,10 +248,13 @@ function TrustStrip() {
     "Trusted by founders. Spotted by the press."
   );
   const settings = useSiteSettings(defaultSiteConfig);
-  const appStoreHref = settings.stores?.appStore || "";
-  const playStoreHref = settings.stores?.playStore || "";
+  const rawAppStore = settings.stores?.appStore || "";
+  const rawPlayStore = settings.stores?.playStore || "";
+  const appStoreHref = rawAppStore && rawAppStore !== "#" ? rawAppStore : "";
+  const playStoreHref = rawPlayStore && rawPlayStore !== "#" ? rawPlayStore : "";
+  const hasAnyStore = Boolean(appStoreHref || playStoreHref);
 
-  if (!pressLogos.length && !appStoreHref && !playStoreHref) return null;
+  if (!pressLogos.length && !hasAnyStore) return null;
 
   return (
     <section
@@ -343,6 +346,7 @@ function TrustStrip() {
           </div>
         </Reveal>
 
+        {hasAnyStore ? (
         <div
           style={{
             marginTop: isMobile ? "44px" : "64px",
@@ -406,11 +410,12 @@ function TrustStrip() {
                 justifyContent: isMobile ? "flex-start" : "flex-end",
               }}
             >
-              <AppStoreBadge href={appStoreHref} />
-              <PlayStoreBadge href={playStoreHref} />
+              {appStoreHref ? <AppStoreBadge href={appStoreHref} /> : null}
+              {playStoreHref ? <PlayStoreBadge href={playStoreHref} /> : null}
             </div>
           </Reveal>
         </div>
+        ) : null}
       </Container>
     </section>
   );

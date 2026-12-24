@@ -53,11 +53,6 @@ export default function HeroEditor() {
             </EditorSection>
 
             <EditorSection title="Headline & Copy">
-              <TextEditor
-                slotKey="hero.eyebrow"
-                label="Eyebrow (small line above the headline)"
-                fallback="Delhi · Websites · Apps · Video · Meta Ads · Growth"
-              />
               <RichTextEditor
                 slotKey="hero.headline_rich"
                 label="Headline (rich — supports gold-italic emphasis)"

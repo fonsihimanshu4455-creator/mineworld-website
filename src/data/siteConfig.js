@@ -7,7 +7,7 @@ export const siteConfig = {
 
   contact: {
     whatsappNumber: "919758850933",
-    email: "mineworldproduction4455@gmail.com",
+    email: "info@mineworldproduction.com",
     address: "Mayur Vihar Phase 1, Delhi, 110091",
   },
 
@@ -51,7 +51,7 @@ export const siteConfig = {
 
   sectionVisibility: {
     clientLogoWall: true,
-    resultsSection: true,
+    resultsSection: false,
     services: true,
     capabilitiesBand: true,
     manifestoBand: true,
