@@ -76,9 +76,16 @@ export async function uploadFromUrl(remoteUrl, options = {}) {
 }
 
 export async function deleteAsset(publicId, resourceType = "image") {
+  const { auth } = await import("../admin/firebase");
+  const user = auth?.currentUser;
+  if (!user) throw new Error("Sign in as admin to delete assets.");
+  const token = await user.getIdToken();
   const response = await fetch("/api/cloudinary-delete", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify({ publicId, resourceType }),
   });
   if (!response.ok) {

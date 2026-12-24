@@ -7,6 +7,7 @@
 // Response: { result: 'ok' | 'not found' | ... }
 
 import { v2 as cloudinary } from "cloudinary";
+import { requireAdmin } from "./_lib/verify-admin.js";
 
 const cloudName =
   process.env.CLOUDINARY_CLOUD_NAME || process.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -28,6 +29,9 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
+
+  const caller = await requireAdmin(req, res);
+  if (!caller) return; // 401/403/503 already sent
 
   if (!cloudName || !apiKey || !apiSecret) {
     return res.status(503).json({

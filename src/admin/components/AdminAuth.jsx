@@ -6,16 +6,16 @@ import {
 } from "firebase/auth";
 import { auth, firebaseEnabled } from "../firebase";
 
-const LEGACY_AUTH_KEY = "mineworld:admin:auth";
-const LEGACY_PASSWORD =
-  import.meta.env.VITE_ADMIN_PASSWORD || "mineworld2025";
+// Client-side admin allow-list. This is a UX gate ONLY — the real check
+// lives in api/_lib/verify-admin.js against ADMIN_EMAILS (server env).
+// Emails are not secrets, so shipping the list to the browser is fine.
+const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || "")
+  .split(",")
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
 
 export function useAdminAuth() {
   const [user, setUser] = useState(() => auth?.currentUser || null);
-  const [legacyAuthed, setLegacyAuthed] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.sessionStorage.getItem(LEGACY_AUTH_KEY) === "1";
-  });
   const [ready, setReady] = useState(!firebaseEnabled);
 
   useEffect(() => {
@@ -30,37 +30,32 @@ export function useAdminAuth() {
     return () => unsub();
   }, []);
 
-  const login = async (emailOrPassword, maybePassword) => {
-    if (firebaseEnabled) {
-      const email = emailOrPassword;
-      const password = maybePassword;
-      if (!email || !password) {
-        throw new Error("Email and password required.");
-      }
-      await signInWithEmailAndPassword(auth, email, password);
-      return true;
+  const login = async (email, password) => {
+    if (!firebaseEnabled) {
+      throw new Error(
+        "Admin login is not configured. Firebase is required."
+      );
     }
-    // Legacy password-only login (for envs without Firebase configured)
-    if (emailOrPassword === LEGACY_PASSWORD) {
-      window.sessionStorage.setItem(LEGACY_AUTH_KEY, "1");
-      setLegacyAuthed(true);
-      return true;
+    if (!email || !password) {
+      throw new Error("Email and password required.");
     }
-    return false;
+    await signInWithEmailAndPassword(auth, email, password);
+    return true;
   };
 
   const logout = async () => {
-    if (firebaseEnabled) {
-      await signOut(auth);
-    } else {
-      window.sessionStorage.removeItem(LEGACY_AUTH_KEY);
-      setLegacyAuthed(false);
-    }
+    if (firebaseEnabled) await signOut(auth);
   };
 
-  const authed = firebaseEnabled ? Boolean(user) : legacyAuthed;
+  const email = (user?.email || "").toLowerCase();
+  // If no allow-list is set (misconfig), fall back to "signed-in" so the
+  // owner can still edit — the server endpoints are still protected.
+  const isAdmin = ADMIN_EMAILS.length
+    ? ADMIN_EMAILS.includes(email)
+    : Boolean(user);
+  const authed = firebaseEnabled && Boolean(user) && isAdmin;
 
-  return { authed, user, login, logout, ready };
+  return { authed, user, isAdmin, login, logout, ready };
 }
 
 export default function AdminAuth() {
@@ -79,12 +74,7 @@ export default function AdminAuth() {
     setErr("");
     setLoading(true);
     try {
-      if (firebaseEnabled) {
-        await login(email, pw);
-      } else {
-        const ok = await login(pw);
-        if (!ok) throw new Error("Incorrect password.");
-      }
+      await login(email, pw);
     } catch (error) {
       const code = error?.code || "";
       if (code === "auth/invalid-credential" || code === "auth/wrong-password") {
@@ -176,7 +166,7 @@ export default function AdminAuth() {
         >
           {firebaseEnabled
             ? "Use the email + password you created in Firebase Authentication."
-            : "Firebase is not configured — using legacy password mode."}
+            : "Firebase is not configured. Admin login is disabled until it is set up."}
         </p>
 
         {firebaseEnabled ? (
@@ -218,11 +208,11 @@ export default function AdminAuth() {
             Password
           </div>
           <input
-            autoFocus={!firebaseEnabled}
             type="password"
             value={pw}
             onChange={(e) => setPw(e.target.value)}
             placeholder="Enter password"
+            disabled={!firebaseEnabled}
             style={inputStyle}
           />
         </label>
@@ -241,7 +231,7 @@ export default function AdminAuth() {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !firebaseEnabled}
           style={{
             width: "100%",
             padding: "14px 18px",
