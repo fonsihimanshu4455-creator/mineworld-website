@@ -68,6 +68,8 @@ owner-side overrides each run — they are not picked up from the export:
 - `contact.email` → `info@mineworldproduction.com`
 - `sectionVisibility.editingShowcase` → `false`
 - `sectionVisibility.resultsSection` → `false`
+- `sectionVisibility.portfolio` → `false`
+- `sectionVisibility.testimonials` → `false`
 - Approved `userSubmissions` are merged into testimonials
 - `/assets/<name>-<hash>.<ext>` URLs are rebound to `src/assets/<name>.<ext>`
 - Base64 images are written to `src/assets/` and referenced there

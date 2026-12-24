@@ -178,6 +178,8 @@ settings.sectionVisibility = {
   ...(settings.sectionVisibility || {}),
   editingShowcase: false,
   resultsSection: false,
+  portfolio: false,
+  testimonials: false,
 };
 // Stores stay empty — badges hide in TrustStrip.
 

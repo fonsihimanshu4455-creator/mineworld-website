@@ -609,10 +609,10 @@ export const CMS_SETTINGS = {
     "faq": false,
     "insightsPreview": false,
     "founderSection": false,
-    "portfolio": true,
+    "portfolio": false,
     "capabilitiesBand": true,
     "editingShowcase": false,
-    "testimonials": true,
+    "testimonials": false,
     "process": false,
     "services": true,
     "trustStrip": true
