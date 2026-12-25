@@ -4,6 +4,8 @@
 // here; see CLAUDE.md for the recipe.
 
 import asset_ads_showcase_jpg from "../assets/ads-showcase.jpg";
+import asset_mineworld_brands_reel_poster_jpg from "../assets/mineworld-brands-reel-poster.jpg";
+import asset_mineworld_brands_reel_mp4 from "../assets/mineworld-brands-reel.mp4";
 import asset_podcast_showcase_jpg from "../assets/podcast-showcase.jpg";
 import asset_portfolio_1_mp4 from "../assets/portfolio-1.mp4";
 import asset_portfolio_2_mp4 from "../assets/portfolio-2.mp4";
@@ -867,10 +869,10 @@ export const CMS_COLLECTIONS = {
       "caseStudySlug": "aesthetic-clinic-lead-generation",
       "color": "blue",
       "cover": {
-        "alt": "Meta ad creative sample",
-        "src": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80",
-        "type": "image",
-        "poster": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80"
+        "alt": "Mineworld Production — 50+ brands reel",
+        "src": asset_mineworld_brands_reel_mp4,
+        "type": "video",
+        "poster": asset_mineworld_brands_reel_poster_jpg
       },
       "name": "Meta Ads & Lead Generation",
       "deliverables": [
@@ -1008,10 +1010,10 @@ export const CMS_COLLECTIONS = {
       ],
       "name": "Graphic Design",
       "cover": {
-        "src": "https://images.unsplash.com/photo-1561070791-2526d30994b8?auto=format&fit=crop&w=1600&q=80",
-        "type": "image",
-        "alt": "Graphic design work by Mineworld Production",
-        "poster": "https://images.unsplash.com/photo-1561070791-2526d30994b8?auto=format&fit=crop&w=1600&q=80"
+        "src": asset_mineworld_brands_reel_mp4,
+        "type": "video",
+        "alt": "Mineworld Production — 50+ brands reel",
+        "poster": asset_mineworld_brands_reel_poster_jpg
       },
       "longIntro": "Design support for everything your content system needs — carousels, thumbnails, ad creatives, stories, presentation assets, and brand consistency layers.",
       "approach": [

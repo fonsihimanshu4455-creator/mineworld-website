@@ -146,20 +146,32 @@ for (const [key, body] of Object.entries(raw.content || {})) {
 
 // Replace third-party branded covers (Impreza Consulting on meta-ads;
 // a Loginov Designs / "Ignite World Design Day" poster on graphic-design)
-// with stock Unsplash URLs already shipping elsewhere in the repo.
-// Owner can hand us real covers later; see CLAUDE.md §2.
+// with the owner-supplied "50+ Brands" reel. Owner handed this one file
+// to use anywhere a brand-safe cover was missing; see CLAUDE.md §2.
+const brandsReel = { __assetImport: "asset_mineworld_brands_reel_mp4" };
+const brandsReelPoster = {
+  __assetImport: "asset_mineworld_brands_reel_poster_jpg",
+};
+assetFilesUsed.add("mineworld-brands-reel.mp4");
+assetFilesUsed.add("mineworld-brands-reel-poster.jpg");
 const COVER_REPLACEMENTS = {
-  "meta-ads-lead-generation":
-    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80",
-  "graphic-design":
-    "https://images.unsplash.com/photo-1561070791-2526d30994b8?auto=format&fit=crop&w=1600&q=80",
+  "meta-ads-lead-generation": {
+    type: "video",
+    src: brandsReel,
+    poster: brandsReelPoster,
+    alt: "Mineworld Production — 50+ brands reel",
+  },
+  "graphic-design": {
+    type: "video",
+    src: brandsReel,
+    poster: brandsReelPoster,
+    alt: "Mineworld Production — 50+ brands reel",
+  },
 };
 if (Array.isArray(CMS_COLLECTIONS.serviceCategories)) {
   for (const s of CMS_COLLECTIONS.serviceCategories) {
-    const url = COVER_REPLACEMENTS[s?.slug];
-    if (url) {
-      s.cover = { ...(s.cover || {}), type: "image", src: url, poster: url };
-    }
+    const patch = COVER_REPLACEMENTS[s?.slug];
+    if (patch) s.cover = { ...(s.cover || {}), ...patch };
   }
 }
 

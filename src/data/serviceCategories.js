@@ -8,6 +8,8 @@ import podcastShowcase2 from "../assets/podcast-showcase2.jpg";
 import portfolio1 from "../assets/portfolio-1.mp4";
 import portfolio2 from "../assets/portfolio-2.mp4";
 import portfolio3 from "../assets/portfolio-3.mp4";
+import brandsReel from "../assets/mineworld-brands-reel.mp4";
+import brandsReelPoster from "../assets/mineworld-brands-reel-poster.jpg";
 
 const websiteCover =
   "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1600&q=80";
@@ -121,9 +123,10 @@ export const serviceCategories = [
     tagline:
       "Creative + strategy + campaign management — one team, one outcome.",
     cover: {
-      type: "image",
-      src: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80",
-      alt: "Meta ad creative sample",
+      type: "video",
+      src: brandsReel,
+      poster: brandsReelPoster,
+      alt: "Mineworld Production — 50+ brands reel",
     },
     color: "blue",
     flagship: true,
@@ -260,9 +263,10 @@ export const serviceCategories = [
     short: "Visual consistency across every asset",
     tagline: "Design support that locks in your brand's premium feel.",
     cover: {
-      type: "image",
-      src: designCover,
-      alt: "Graphic design work by Mineworld Production",
+      type: "video",
+      src: brandsReel,
+      poster: brandsReelPoster,
+      alt: "Mineworld Production — 50+ brands reel",
     },
     color: "gold",
     longIntro:
