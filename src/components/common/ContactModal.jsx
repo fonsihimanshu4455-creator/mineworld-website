@@ -240,6 +240,8 @@ function ContactModal() {
       phone: `${selectedCountry.flag} ${formData.countryCode} ${formData.phone}`,
       email: formData.email || "Not provided",
       service: finalService,
+      // EmailJS template still references {{business}}; send empty to avoid a template error.
+      business: "",
       country: selectedCountry.name,
       source: "Mineworld Website",
     };
