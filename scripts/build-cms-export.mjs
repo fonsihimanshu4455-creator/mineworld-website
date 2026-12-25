@@ -144,6 +144,25 @@ for (const [key, body] of Object.entries(raw.content || {})) {
   }
 }
 
+// Replace third-party branded covers (Impreza Consulting on meta-ads;
+// a Loginov Designs / "Ignite World Design Day" poster on graphic-design)
+// with stock Unsplash URLs already shipping elsewhere in the repo.
+// Owner can hand us real covers later; see CLAUDE.md §2.
+const COVER_REPLACEMENTS = {
+  "meta-ads-lead-generation":
+    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80",
+  "graphic-design":
+    "https://images.unsplash.com/photo-1561070791-2526d30994b8?auto=format&fit=crop&w=1600&q=80",
+};
+if (Array.isArray(CMS_COLLECTIONS.serviceCategories)) {
+  for (const s of CMS_COLLECTIONS.serviceCategories) {
+    const url = COVER_REPLACEMENTS[s?.slug];
+    if (url) {
+      s.cover = { ...(s.cover || {}), type: "image", src: url, poster: url };
+    }
+  }
+}
+
 // Merge approved userSubmissions into testimonials, so the add-review
 // form can be removed without losing the one approved entry (Prashant).
 {
