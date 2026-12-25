@@ -79,7 +79,6 @@ function ContactModal() {
     email: "",
     service: "",
     otherService: "",
-    business: "",
   });
 
   const countryMenuRef = useRef(null);
@@ -214,7 +213,6 @@ function ContactModal() {
       email: "",
       service: "",
       otherService: "",
-      business: "",
     });
   };
 
@@ -242,7 +240,6 @@ function ContactModal() {
       phone: `${selectedCountry.flag} ${formData.countryCode} ${formData.phone}`,
       email: formData.email || "Not provided",
       service: finalService,
-      business: formData.business || "Not provided",
       country: selectedCountry.name,
       source: "Mineworld Website",
     };
@@ -639,16 +636,6 @@ function ContactModal() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-
-                  <div style={{ marginTop: "14px" }}>
-                    <Field
-                      label="Business / Brand Name"
-                      name="business"
-                      value={formData.business}
-                      onChange={handleChange}
-                      placeholder="Your brand or business"
-                    />
-                  </div>
 
                   {status ? (
                     <motion.div
