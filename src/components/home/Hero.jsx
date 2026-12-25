@@ -13,7 +13,10 @@ import { useSiteToggle } from "../../hooks/useSiteToggle";
 import RichText from "../../lib/richText.jsx";
 
 import heroVideo from "../../assets/hero-video.mp4";
-import heroPoster from "../../assets/hero.png";
+// Poster is the video's own first frame so no mismatched still flashes
+// before autoplay kicks in. If CMS later points to a different video,
+// also upload its matching first frame to hero.poster.
+import heroPoster from "../../assets/hero-video-poster.jpg";
 
 const DEFAULT_SUBHEAD =
   "Mineworld Production is Delhi's full-stack creative + growth studio — premium websites, native-feel mobile apps, retention-first video, Meta ad campaigns, and social media systems built for real leads and revenue, not vanity reach. One team, one standard, one outcome: a brand that looks impossible to ignore.";
@@ -23,9 +26,8 @@ function Hero() {
   const visible = useSiteToggle("hero.show_section", true);
 
   const heroVideoAsset = useSiteAsset("hero.video", null);
-  const heroPosterAsset = useSiteAsset("hero.poster", null);
   const cloudinaryVideo = heroVideoAsset?.url || null;
-  const videoPoster = heroPosterAsset?.url || heroPoster;
+  const videoPoster = heroPoster;
   // Cloudinary URL first, bundled mp4 as the always-available fallback.
   const videoSources = [
     cloudinaryVideo && { src: cloudinaryVideo, type: "video/mp4" },
