@@ -276,7 +276,9 @@ function ContactModal() {
       setShowSuccess(true);
     } catch (error) {
       console.log("Submit error:", error);
-      setStatus("Something went wrong. Try again.");
+      const detail =
+        error?.text || error?.message || error?.status || String(error);
+      setStatus(`Something went wrong: ${detail}`);
     } finally {
       setIsSending(false);
     }
